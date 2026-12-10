@@ -12,10 +12,10 @@ on:
           - release
         default: release
       sign-build:
-        description: 'Sign the build'
+        description: 'Sign the build (needs Apple certificate secrets; leave off in this fork)'
         required: true
         type: boolean
-        default: true
+        default: false
       upload-artifacts:
         description: 'Upload build artifacts'
         required: true

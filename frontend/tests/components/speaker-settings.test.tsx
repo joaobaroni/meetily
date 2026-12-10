@@ -33,7 +33,8 @@ mock.module('sonner', () => ({ toast: { error: () => {}, success: () => {}, info
 
 const preferences: RecordingPreferences = {
   save_folder: '/recordings', auto_save: true, file_format: 'mp4', preferred_mic_device: 'USB Mic',
-  preferred_system_device: null, identify_speakers_after_recording: false, remember_voices: true,
+  preferred_system_device: null, device_selection_version: [1, 1],
+  identify_speakers_after_recording: false, remember_voices: true,
 };
 const noah: Person = { id: 'person-1', name: 'Noah', meeting_count: 3, last_seen: '2026-10-01T10:00:00+00:00' };
 const ana: Person = { id: 'person-2', name: 'Ana', meeting_count: 1, last_seen: null };

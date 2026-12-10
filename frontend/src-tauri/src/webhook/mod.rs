@@ -89,7 +89,8 @@ fn save_preferences<R: Runtime>(app: &AppHandle<R>, preferences: &WebhookPrefere
     store.save().map_err(|error| format!("Failed to save webhook settings: {error}"))
 }
 
-async fn meeting_content(pool: &SqlitePool, meeting_id: &str) -> Result<MeetingContent, String> {
+/// Reads what any destination needs about one meeting: title, dates, summary and labelled transcript.
+pub(crate) async fn meeting_content(pool: &SqlitePool, meeting_id: &str) -> Result<MeetingContent, String> {
     let meeting = MeetingsRepository::get_meeting_metadata(pool, meeting_id)
         .await
         .map_err(|error| format!("Failed to read the meeting: {error}"))?

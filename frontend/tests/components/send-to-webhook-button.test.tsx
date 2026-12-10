@@ -1,18 +1,16 @@
 import { afterAll, afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 import type { WebhookDelivery, WebhookPreferences } from '../../src/lib/webhook';
+import { recordToasts } from '../fixtures/toast';
 
 const originalCore = { ...await import('@tauri-apps/api/core') };
 const originalEvent = { ...await import('@tauri-apps/api/event') };
-const originalToast = { ...await import('sonner') };
 afterAll(() => {
   mock.module('@tauri-apps/api/core', () => originalCore);
   mock.module('@tauri-apps/api/event', () => originalEvent);
-  mock.module('sonner', () => originalToast);
 });
 
-const toast = { error: mock(() => {}), success: mock(() => {}), info: mock(() => {}), warning: mock(() => {}) };
-mock.module('sonner', () => ({ toast }));
+let toast: Awaited<ReturnType<typeof recordToasts>>;
 
 let stored: WebhookPreferences;
 let sendError: string | null = null;
@@ -61,19 +59,19 @@ async function deliver(delivery: WebhookDelivery) {
 }
 const calls = (command: string) => invoke.mock.calls.filter(([name]) => name === command);
 
-beforeEach(() => {
+beforeEach(async () => {
   stored = { url: 'https://hooks.example.com/catch/1', send_on_summary: true, include_transcript: true };
   sendError = null;
   handlers = [];
   stopped = 0;
   invoke.mockClear();
   listen.mockClear();
-  toast.success.mockClear();
-  toast.error.mockClear();
+  toast = await recordToasts();
 });
 afterEach(async () => {
   if (renderer) await act(async () => renderer!.unmount());
   renderer = undefined;
+  toast.restore();
 });
 
 describe('Send to webhook button', () => {

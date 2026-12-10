@@ -87,21 +87,38 @@ fn rfc3339(time: DateTime<Utc>) -> String {
     time.to_rfc3339_opts(SecondsFormat::Secs, true)
 }
 
-/// Recording-relative `[MM:SS]`, the format the app uses when it copies a transcript.
-fn row_time(row: &TranscriptRow) -> String {
-    match row.start_seconds {
-        Some(seconds) if seconds.is_finite() && seconds >= 0.0 => {
-            let total = seconds.floor() as u64;
-            format!("[{:02}:{:02}]", total / 60, total % 60)
+impl TranscriptRow {
+    /// Recording-relative `[MM:SS]`, the format the app uses when it copies a transcript;
+    /// the stored wall-clock time for old rows that have no recording-relative time.
+    pub fn time_label(&self) -> String {
+        match self.start_seconds {
+            Some(seconds) if seconds.is_finite() && seconds >= 0.0 => {
+                let total = seconds.floor() as u64;
+                format!("[{:02}:{:02}]", total / 60, total % 60)
+            }
+            _ => self.timestamp.clone(),
         }
-        _ => row.timestamp.clone(),
+    }
+
+    /// The row as one line of text: `[MM:SS] Speaker: words`.
+    pub fn line(&self) -> String {
+        match self.speaker.as_deref() {
+            Some(speaker) => format!("{} {}: {}", self.time_label(), speaker, self.text),
+            None => format!("{} {}", self.time_label(), self.text),
+        }
     }
 }
 
-fn row_line(row: &TranscriptRow) -> String {
-    match row.speaker.as_deref() {
-        Some(speaker) => format!("{} {}: {}", row_time(row), speaker, row.text),
-        None => format!("{} {}", row_time(row), row.text),
+impl MeetingContent {
+    /// Names of the speakers, in order of first appearance.
+    pub fn speakers(&self) -> Vec<String> {
+        let mut speakers: Vec<String> = Vec::new();
+        for speaker in self.rows.iter().filter_map(|row| row.speaker.as_ref()) {
+            if !speakers.contains(speaker) {
+                speakers.push(speaker.clone());
+            }
+        }
+        speakers
     }
 }
 
@@ -112,20 +129,15 @@ pub fn build_payload(
     include_transcript: bool,
     now: DateTime<Utc>,
 ) -> WebhookPayload {
-    let mut speakers: Vec<String> = Vec::new();
-    for speaker in content.rows.iter().filter_map(|row| row.speaker.as_ref()) {
-        if !speakers.contains(speaker) {
-            speakers.push(speaker.clone());
-        }
-    }
+    let speakers = content.speakers();
 
     let (transcript_text, transcript) = if include_transcript {
-        let text = content.rows.iter().map(row_line).collect::<Vec<_>>().join("\n");
+        let text = content.rows.iter().map(TranscriptRow::line).collect::<Vec<_>>().join("\n");
         let entries = content
             .rows
             .iter()
             .map(|row| TranscriptEntry {
-                time: row_time(row),
+                time: row.time_label(),
                 speaker: row.speaker.clone(),
                 text: row.text.clone(),
                 start_seconds: row.start_seconds,

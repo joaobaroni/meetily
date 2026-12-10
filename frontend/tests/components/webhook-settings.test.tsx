@@ -1,13 +1,12 @@
 import { afterAll, afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 import type { WebhookPreferences } from '../../src/lib/webhook';
+import { recordToasts } from '../fixtures/toast';
 
 const originalCore = { ...await import('@tauri-apps/api/core') };
-const originalToast = { ...await import('sonner') };
 const originalSwitch = { ...await import('../../src/components/ui/switch') };
 afterAll(() => {
   mock.module('@tauri-apps/api/core', () => originalCore);
-  mock.module('sonner', () => originalToast);
   mock.module('../../src/components/ui/switch', () => originalSwitch);
 });
 
@@ -18,8 +17,7 @@ mock.module('../../src/components/ui/switch', () => ({
       onClick={() => props.onCheckedChange?.(!props.checked)} />
   ),
 }));
-const toast = { error: mock(() => {}), success: mock(() => {}), info: mock(() => {}), warning: mock(() => {}) };
-mock.module('sonner', () => ({ toast }));
+let toast: Awaited<ReturnType<typeof recordToasts>>;
 
 let stored: WebhookPreferences;
 let saveError: string | null = null;
@@ -68,17 +66,17 @@ async function typeUrl(value: string) {
 }
 const calls = (command: string) => invoke.mock.calls.filter(([name]) => name === command);
 
-beforeEach(() => {
+beforeEach(async () => {
   stored = { url: '', send_on_summary: true, include_transcript: true };
   saveError = null;
   testError = null;
   invoke.mockClear();
-  toast.success.mockClear();
-  toast.error.mockClear();
+  toast = await recordToasts();
 });
 afterEach(async () => {
   if (renderer) await act(async () => renderer!.unmount());
   renderer = undefined;
+  toast.restore();
 });
 
 describe('Settings → Integrations → Webhook', () => {

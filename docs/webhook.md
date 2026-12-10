@@ -6,6 +6,8 @@ example to create a Notion page for every meeting.
 
 Nothing is sent until you save a URL in **Settings → Integrations**.
 
+To create Notion pages without an automation service in between, see [notion.md](notion.md).
+
 ## Setting it up
 
 1. Create a webhook receiver in your automation tool and copy its URL.

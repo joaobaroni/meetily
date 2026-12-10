@@ -12,6 +12,7 @@ import { SummaryModelSettings } from '@/components/SummaryModelSettings';
 import { BetaSettings } from '@/components/BetaSettings';
 import { SpeakerSettings } from '@/components/Speakers/SpeakerSettings';
 import { WebhookSettings } from '@/components/WebhookSettings';
+import { NotionSettings } from '@/components/NotionSettings';
 import { useConfig } from '@/contexts/ConfigContext';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
@@ -143,7 +144,10 @@ export default function SettingsPage() {
               </TabsContent>
             )}
             <TabsContent value="integrations">
-              <WebhookSettings />
+              <div className="space-y-10">
+                <NotionSettings />
+                <WebhookSettings />
+              </div>
             </TabsContent>
             <TabsContent value="beta" className="mt-6">
               <BetaSettings />

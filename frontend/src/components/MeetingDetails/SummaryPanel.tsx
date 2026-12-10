@@ -7,6 +7,7 @@ import { ModelConfig } from '@/components/ModelSettingsModal';
 import { SummaryGeneratorButtonGroup } from './SummaryGeneratorButtonGroup';
 import { SummaryUpdaterButtonGroup } from './SummaryUpdaterButtonGroup';
 import { SendToWebhookButton } from './SendToWebhookButton';
+import { SendToNotionButton } from './SendToNotionButton';
 import Analytics from '@/lib/analytics';
 import { useEffect, useRef, useState, RefObject } from 'react';
 import { toast } from 'sonner';
@@ -277,6 +278,12 @@ export function SummaryPanel({
               />
             </div>
           )}
+
+          <SendToNotionButton
+            meetingId={meeting.id}
+            canSend={hasSummary && !isSummaryLoading}
+            hasUnsavedChanges={isSummaryDirty}
+          />
 
           <SendToWebhookButton
             meetingId={meeting.id}

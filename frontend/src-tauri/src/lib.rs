@@ -45,6 +45,7 @@ pub mod database;
 pub mod doodle;
 pub mod diarization;
 pub mod notifications;
+pub mod notion;
 pub mod ollama;
 pub mod onboarding;
 pub mod openai;
@@ -985,6 +986,12 @@ pub fn run() {
             webhook::set_webhook_preferences,
             webhook::send_webhook_test,
             webhook::send_meeting_to_webhook,
+            // Notion commands
+            notion::get_notion_settings,
+            notion::connect_notion,
+            notion::set_notion_options,
+            notion::disconnect_notion,
+            notion::send_meeting_to_notion,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

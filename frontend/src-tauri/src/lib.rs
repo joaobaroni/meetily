@@ -57,6 +57,7 @@ pub mod state;
 pub mod summary;
 pub mod tray;
 pub mod utils;
+pub mod webhook;
 pub mod whisper_engine;
 
 use audio::{list_audio_devices, AudioDevice, trigger_audio_permission};
@@ -979,6 +980,11 @@ pub fn run() {
             // Recording playback commands
             playback::api_prepare_meeting_playback,
             playback::api_render_playback_clip,
+            // Outgoing webhook commands
+            webhook::get_webhook_preferences,
+            webhook::set_webhook_preferences,
+            webhook::send_webhook_test,
+            webhook::send_meeting_to_webhook,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

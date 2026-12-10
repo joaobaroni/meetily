@@ -349,6 +349,23 @@ fn redact_flagged_reasoning(mut result: serde_json::Value) -> serde_json::Value 
     result
 }
 
+/// The stored summary as markdown, cleaned the way `api_get_summary` cleans it, for sending
+/// outside the app. `None` when the result is not showable or has no markdown (a legacy or
+/// blocks-only summary).
+pub(crate) fn exportable_summary_markdown(result_json: &str) -> Option<String> {
+    let parsed = serde_json::from_str::<serde_json::Value>(result_json).ok()?;
+    let redacted = redact_flagged_reasoning(parsed);
+    if !summary_is_renderable(&redacted) {
+        return None;
+    }
+    redacted
+        .get("markdown")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|markdown| !markdown.is_empty())
+        .map(str::to_string)
+}
+
 /// Gets summary status and data (Native SQLx implementation)
 ///
 /// Returns summary status (pending/processing/completed/failed) and parsed result data
